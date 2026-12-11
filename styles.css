@@ -250,6 +250,11 @@ footer { background: var(--charcoal); color: #cbd5e3; padding-top: 54px; }
 .founder-copy .text-link { display: inline-block; margin-top: 14px; color: var(--gold); }
 .founder-compact .founder-layout { grid-template-columns: minmax(120px, 220px) minmax(0, 1fr); gap: clamp(21px, 4vw, 55px); }
 .founder-compact .founder-copy h2 { font-size: clamp(30px, 4.2vw, 56px); }
+.management-examples { background: #eaf0f5; }
+.management-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr)); gap: 8px; }
+.management-grid article { background: var(--paper); padding: clamp(20px, 2.8vw, 36px); }
+.management-grid p { margin-top: 12px; color: var(--muted); }
+.management-grid .management-role { color: #754b12; font-size: 15px; font-weight: 800; margin-top: 7px; }
 
 @media (max-width: 850px) {
   .enterprise-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); }

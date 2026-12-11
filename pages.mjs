@@ -129,6 +129,17 @@ function founderProfile(compact = false) {
   </div></section>`;
 }
 
+const managementExamples = [
+  ['Elena Mercer', 'Chief Operating Officer', 'Oversees project delivery across rig construction, fabrication and field operations. Coordinates work between engineering teams, yards and site contractors, with a focus on resolving schedule constraints early and preparing each package for handover.'],
+  ['Adrian Vale', 'Chief Technical Officer', 'Leads engineering across rig systems, subsea infrastructure and EPC projects. Brings structural, mechanical and marine teams together to review design decisions, resolve equipment interfaces and consider how assets will be built, inspected and maintained.'],
+  ['Naomi Calder', 'Director of Health, Safety & Environment', 'Leads HSE planning and assurance across fabrication and offshore operations. Focuses on contractor coordination, verification of critical controls and follow-through on corrective actions across projects.']
+];
+
+const illustrativeManagement = `<section class="management-examples" id="management-examples" aria-labelledby="management-examples-title"><div class="frame section">
+  <div class="section-head"><h2 id="management-examples-title">Illustrative management profiles</h2><p>These are fictional people and role examples showing how management responsibilities could be organized at Rossi Energy.</p></div>
+  <div class="management-grid">${managementExamples.map(([name, role, description]) => `<article><h3>${escapeHtml(name)}</h3><p class="management-role">${escapeHtml(role)}</p><p>${escapeHtml(description)}</p></article>`).join('')}</div>
+</div></section>`;
+
 const privacy = [
   ['Who this policy covers', 'This policy describes how Rossi Energy handles information collected through this website, including the commercial inquiry form. Questions and privacy requests can be submitted through <a href="/contact#rfq">Contact us</a> by selecting Privacy request.'],
   ['Information you provide', 'The inquiry form requests your name, organization, work email, inquiry type and project brief. Please include only information needed for the inquiry and avoid adding credentials, sensitive personal data or confidential engineering documents.'],
@@ -158,7 +169,7 @@ export const pages = new Map([
       sections.get('about').replace('</p>', ' <a class="text-link" href="/about">About Rossi Energy ↗</a></p>'), capabilities,
       projectCards, sections.get('hse'), `<section class="section frame"><div class="section-head"><h2>News &amp; events</h2><p>Energy sector developments, publisher briefings and live headlines in the newsroom.</p></div>${newsCards()}<p class="section-action"><a class="text-link" href="/news">Visit the newsroom ↗</a></p></section>`,
       founderProfile(true), `<!-- PAGE_CONTENT --><section class="site-cta"><div class="frame"><h2>Discuss your next energy project.</h2>${button('/contact', 'Request a Consultation')}</div></section>`].join(''))],
-  ['/about', page('About Rossi Energy', 'Integrated engineering, fabrication and field operations for energy infrastructure. Meet Robert Rossi, Founder and CEO.', sections.get('about') + founderProfile() + textSection([
+  ['/about', page('About Rossi Energy', 'Integrated engineering, fabrication and field operations for energy infrastructure. Meet Robert Rossi, Founder and CEO.', sections.get('about') + founderProfile() + illustrativeManagement + textSection([
     ['An integrated delivery approach', 'Fabrication, installation and operations teams need a shared view of scope boundaries and handover requirements. We bring those interfaces into front-end planning and keep them visible through procurement, construction and commissioning.'],
     ['How we engage', 'We work with operators, asset owners, engineering contractors and marine partners. Early discussions establish the operating environment, contractual responsibilities, acceptance criteria and procurement constraints.']
   ]) + guide([['/services', 'Explore services'], ...links.company.slice(1)]), 'jackup-offshore')],
