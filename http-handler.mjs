@@ -4,23 +4,11 @@ import { homedir } from 'node:os';
 import { join } from 'node:path';
 import { escapeHtml, pages, notFound, renderPage } from './pages.mjs';
 import { renderIndustryFeed } from './industry-feed.mjs';
+import { siteAssets } from './site-assets.mjs';
 
 const base = new URL('./', import.meta.url);
 const inquiryDirectory = process.env.ROSSI_INQUIRY_DIR || join(homedir(), '.rossi-energy', 'inquiries');
-const files = new Map([
-  ['/styles.css', ['styles.css', 'text/css; charset=utf-8']],
-  ['/site.js', ['site.js', 'text/javascript; charset=utf-8']],
-  ['/logo.svg', ['logo.svg', 'image/svg+xml']],
-  ['/mark.svg', ['mark.svg', 'image/svg+xml']],
-  ...['dm-sans', 'plus-jakarta-sans'].map(name => {
-    const file = 'assets/' + name + '.woff2';
-    return ['/' + file, [file, 'font/woff2']];
-  }),
-  ...['offshore-hero', 'fabrication', 'drilling', 'marine', 'engineers'].map(name => {
-    const file = 'assets/' + name + '.jpg';
-    return ['/' + file, [file, 'image/jpeg']];
-  })
-]);
+const files = new Map(Object.entries(siteAssets).map(([file, type]) => ['/' + file, [file, type]]));
 
 const fieldLimits = { name: 120, company: 160, email: 254, type: 40, brief: 5000 };
 const inquiryTypes = new Set(['Joint venture', 'Rig chartering', 'EPC tender', 'Other commercial inquiry', 'Privacy request']);

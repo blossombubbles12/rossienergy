@@ -1,5 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { pageContent } from './page-content.mjs';
+import { getPageMedia } from './page-media.mjs';
+import { additionalPhotos } from './site-assets.mjs';
 
 const home = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const sections = new Map([...home.matchAll(/<section\b[^>]*\bid="([^"]+)"[^>]*>[\s\S]*?<\/section>/g)].map(match => [match[1], match[0]]));
@@ -139,11 +141,11 @@ export const pages = new Map([
   ['/about', page('About Rossi Energy', 'Integrated engineering, fabrication and field operations for energy infrastructure.', sections.get('about') + textSection([
     ['An integrated delivery approach', 'Fabrication, installation and operations teams need a shared view of scope boundaries and handover requirements. We bring those interfaces into front-end planning and keep them visible through procurement, construction and commissioning.'],
     ['How we engage', 'We work with operators, asset owners, engineering contractors and marine partners. Early discussions establish the operating environment, contractual responsibilities, acceptance criteria and procurement constraints.']
-  ]) + guide([['/capabilities', 'Explore capabilities'], ...links.company.slice(1)]), commonImage)],
+  ]) + guide([['/capabilities', 'Explore capabilities'], ...links.company.slice(1)]), 'jackup-offshore')],
   ['/capabilities', page('Engineering capabilities', 'Explore rig fabrication, upstream operations, EPC and subsea engineering services.', capabilities + guide(links.services, 'Explore all services'), 'fabrication')],
   ...services.map(service => [service.path, page(service.title, service.description,
     textSection(service.blocks) + guide([['/capabilities', 'Capabilities overview'], ...links.services.filter(([path]) => path !== service.path), ['/contact#rfq', 'Request a quote']]), service.photo)]),
-  ['/projects', page('Fleet & projects', 'Browse illustrative engineering cases from deepwater drilling, fabrication and marine installation.', projectCards + guide(cases.map(([path, title]) => [path, title]), 'Engineering case studies'), 'marine')],
+  ['/projects', page('Fleet & projects', 'Browse illustrative engineering cases from deepwater drilling, fabrication and marine installation.', projectCards + guide(cases.map(([path, title]) => [path, title]), 'Engineering case studies'), 'installation-vessel')],
   ...cases.map(([path, title, photo, location, spec, scope]) => [path, page(title, 'Illustrative engineering case study · ' + location,
     textSection([['Project parameters', spec], ['Engineering scope', scope], ['Qualification for a live project', 'Confirm the asset configuration, operating conditions and contractual acceptance criteria with the project team. This example illustrates a delivery scope and does not establish fleet availability.']]) + guide([['/projects', 'All projects'], ['/contact#rfq', 'Discuss a similar scope']]), photo)]),
   ['/hse', page('Health, safety & environment', 'Work planning, barrier verification and operational controls for demanding energy projects.', sections.get('hse') + textSection([
@@ -192,6 +194,10 @@ function header(path) {
   </div></header>`;
 }
 
+function renderPhoto({ name, alt, caption }) {
+  return `<figure class="editorial-photo"><img src="/assets/${name}.jpg" alt="${escapeHtml(alt)}" width="1024" height="768" loading="lazy" decoding="async"><figcaption>${escapeHtml(caption)}</figcaption></figure>`;
+}
+
 function renderSupportingContent(path) {
   const content = pageContent.get(path);
   if (!content) return '';
@@ -200,11 +206,13 @@ function renderSupportingContent(path) {
   const questions = content.questions?.map(([question, answer]) =>
     `<details><summary>${escapeHtml(question)}</summary><p>${escapeHtml(answer)}</p></details>`).join('');
   const references = content.links?.map(link).join('');
+  const { photo, gallery } = getPageMedia(path);
   return `<section class="supporting-content" aria-labelledby="supporting-title"><div class="frame section">
     <div class="supporting-layout">
-      <div class="supporting-intro"><h2 id="supporting-title">${escapeHtml(content.title)}</h2><p>${escapeHtml(content.intro)}</p></div>
+      <div class="supporting-intro"><h2 id="supporting-title">${escapeHtml(content.title)}</h2><p>${escapeHtml(content.intro)}</p>${photo ? renderPhoto(photo) : ''}</div>
       <div class="supporting-topics">${topics}</div>
     </div>
+    ${gallery ? `<div class="project-gallery"><h3>Illustrative project imagery</h3><div class="project-gallery-grid">${gallery.map(renderPhoto).join('')}</div></div>` : ''}
     ${questions ? `<div class="supporting-faq"><h3>Frequently asked questions</h3><div>${questions}</div></div>` : ''}
     ${references ? `<div class="supporting-references">${references}</div>` : ''}
     </div></section>`;
@@ -212,7 +220,9 @@ function renderSupportingContent(path) {
 
 export function renderPage(path, data, { origin, feed = '', inquiryAvailable = true } = {}) {
   const title = path === '/' ? 'Rossi Energy | ' + data.title : data.title + ' | Rossi Energy';
-  const heroImage = data.photo ? `<img src="/assets/${data.photo}.jpg" alt="" width="${data.photo === commonImage ? '1536' : '764'}" height="${data.photo === commonImage ? '1024' : '508'}" fetchpriority="high">` : '';
+  const heroSize = data.photo === commonImage ? [1536, 1024]
+    : additionalPhotos.includes(data.photo) ? [1024, 768] : [764, 508];
+  const heroImage = data.photo ? `<img src="/assets/${data.photo}.jpg" alt="" width="${heroSize[0]}" height="${heroSize[1]}" fetchpriority="high">` : '';
   const heading = path === '/' ? '' : `<section class="page-hero${data.photo ? ' page-hero-photo' : ''}">${heroImage}<div class="frame"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a>${path.startsWith('/news/') ? '<a href="/news">News &amp; events</a>' : ''}${path.startsWith('/projects/') ? '<a href="/projects">Projects</a>' : ''}<span aria-current="page">${escapeHtml(data.title)}</span></nav><h1>${escapeHtml(data.title)}</h1><p>${escapeHtml(data.description)}</p></div></section>`;
   const content = renderSupportingContent(path);
   const withContent = data.body.includes('<!-- PAGE_CONTENT -->')
