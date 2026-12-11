@@ -129,15 +129,15 @@ function founderProfile(compact = false) {
   </div></section>`;
 }
 
-const managementExamples = [
-  ['Elena Mercer', 'Chief Operating Officer', 'Oversees project delivery across rig construction, fabrication and field operations. Coordinates work between engineering teams, yards and site contractors, with a focus on resolving schedule constraints early and preparing each package for handover.'],
-  ['Adrian Vale', 'Chief Technical Officer', 'Leads engineering across rig systems, subsea infrastructure and EPC projects. Brings structural, mechanical and marine teams together to review design decisions, resolve equipment interfaces and consider how assets will be built, inspected and maintained.'],
-  ['Naomi Calder', 'Director of Health, Safety & Environment', 'Leads HSE planning and assurance across fabrication and offshore operations. Focuses on contractor coordination, verification of critical controls and follow-through on corrective actions across projects.']
+const managementRoles = [
+  ['Chief Operating Officer', 'Project delivery across rig construction, fabrication and field operations, including coordination between engineering teams, yards and contractors, early resolution of schedule constraints, and preparation for handover.'],
+  ['Chief Technical Officer', 'Technical oversight of rig systems, subsea infrastructure and EPC projects, including design review, equipment interfaces, inspection access and maintenance requirements.'],
+  ['Director of Health, Safety & Environment', 'HSE planning and assurance across fabrication and offshore operations, with an emphasis on contractor coordination, critical control verification and corrective actions.']
 ];
 
-const illustrativeManagement = `<section class="management-examples" id="management-examples" aria-labelledby="management-examples-title"><div class="frame section">
-  <div class="section-head"><h2 id="management-examples-title">Illustrative management profiles</h2><p>These are fictional people and role examples showing how management responsibilities could be organized at Rossi Energy.</p></div>
-  <div class="management-grid">${managementExamples.map(([name, role, description]) => `<article><h3>${escapeHtml(name)}</h3><p class="management-role">${escapeHtml(role)}</p><p>${escapeHtml(description)}</p></article>`).join('')}</div>
+const managementOverview = `<section class="management-overview" id="management" aria-labelledby="management-title"><div class="frame section" id="management-examples">
+  <h2 id="management-title">Management responsibilities</h2>
+  <div class="management-grid">${managementRoles.map(([role, description]) => `<article><h3>${escapeHtml(role)}</h3><p>${escapeHtml(description)}</p></article>`).join('')}</div>
 </div></section>`;
 
 const privacy = [
@@ -169,7 +169,7 @@ export const pages = new Map([
       sections.get('about').replace('</p>', ' <a class="text-link" href="/about">About Rossi Energy ↗</a></p>'), capabilities,
       projectCards, sections.get('hse'), `<section class="section frame"><div class="section-head"><h2>News &amp; events</h2><p>Energy sector developments, publisher briefings and live headlines in the newsroom.</p></div>${newsCards()}<p class="section-action"><a class="text-link" href="/news">Visit the newsroom ↗</a></p></section>`,
       founderProfile(true), `<!-- PAGE_CONTENT --><section class="site-cta"><div class="frame"><h2>Discuss your next energy project.</h2>${button('/contact', 'Request a Consultation')}</div></section>`].join(''))],
-  ['/about', page('About Rossi Energy', 'Integrated engineering, fabrication and field operations for energy infrastructure. Meet Robert Rossi, Founder and CEO.', sections.get('about') + founderProfile() + illustrativeManagement + textSection([
+  ['/about', page('About Rossi Energy', 'Integrated engineering, fabrication and field operations for energy infrastructure. Meet Robert Rossi, Founder and CEO.', sections.get('about') + founderProfile() + managementOverview + textSection([
     ['An integrated delivery approach', 'Fabrication, installation and operations teams need a shared view of scope boundaries and handover requirements. We bring those interfaces into front-end planning and keep them visible through procurement, construction and commissioning.'],
     ['How we engage', 'We work with operators, asset owners, engineering contractors and marine partners. Early discussions establish the operating environment, contractual responsibilities, acceptance criteria and procurement constraints.']
   ]) + guide([['/services', 'Explore services'], ...links.company.slice(1)]), 'jackup-offshore')],
