@@ -129,15 +129,16 @@ function founderProfile(compact = false) {
   </div></section>`;
 }
 
-const managementRoles = [
-  ['Chief Operating Officer', 'Project delivery across rig construction, fabrication and field operations, including coordination between engineering teams, yards and contractors, early resolution of schedule constraints, and preparation for handover.'],
-  ['Chief Technical Officer', 'Technical oversight of rig systems, subsea infrastructure and EPC projects, including design review, equipment interfaces, inspection access and maintenance requirements.'],
-  ['Director of Health, Safety & Environment', 'HSE planning and assurance across fabrication and offshore operations, with an emphasis on contractor coordination, critical control verification and corrective actions.']
+const managementProfiles = [
+  ['Elena Mercer', 'Chief Operating Officer', 'Oversees project delivery across rig construction, fabrication and field operations. Coordinates work between engineering teams, yards and site contractors, with a focus on resolving schedule constraints early and preparing each package for handover.'],
+  ['Adrian Vale', 'Chief Technical Officer', 'Leads engineering across rig systems, subsea infrastructure and EPC projects. Brings structural, mechanical and marine teams together to review design decisions, resolve equipment interfaces and consider how assets will be built, inspected and maintained.'],
+  ['Naomi Calder', 'Director of Health, Safety & Environment', 'Leads HSE planning and assurance across fabrication and offshore operations. Focuses on contractor coordination, verification of critical controls and follow-through on corrective actions across projects.']
 ];
 
 const managementOverview = `<section class="management-overview" id="management" aria-labelledby="management-title"><div class="frame section" id="management-examples">
-  <h2 id="management-title">Management responsibilities</h2>
-  <div class="management-grid">${managementRoles.map(([role, description]) => `<article><h3>${escapeHtml(role)}</h3><p>${escapeHtml(description)}</p></article>`).join('')}</div>
+  <h2 id="management-title">Management Team</h2>
+  <div class="management-grid" aria-describedby="management-note">${managementProfiles.map(([name, role, description]) => `<article><h3>${escapeHtml(name)}</h3><p class="management-role">${escapeHtml(role)}</p><p>${escapeHtml(description)}</p></article>`).join('')}</div>
+  <p class="management-note" id="management-note">Names and profiles are fictional placeholders.</p>
 </div></section>`;
 
 const privacy = [
