@@ -2,13 +2,17 @@ import { readFileSync } from 'node:fs';
 import { pageContent } from './page-content.mjs';
 import { getPageMedia } from './page-media.mjs';
 import { additionalPhotos } from './site-assets.mjs';
+import { buildStructuredData, defaultSiteOrigin, searchPages } from './seo.mjs';
 
 const home = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const sections = new Map([...home.matchAll(/<section\b[^>]*\bid="([^"]+)"[^>]*>[\s\S]*?<\/section>/g)].map(match => [match[1], match[0]]));
 const commonImage = 'offshore-hero';
 const headquarters = {
-  street: '71 Hamilton Ave',
-  locality: 'Brooklyn, NY 11231'
+  streetAddress: '71 Hamilton Ave',
+  addressLocality: 'Brooklyn',
+  addressRegion: 'NY',
+  postalCode: '11231',
+  addressCountry: 'US'
 };
 const links = {
   company: [['/about', 'About Rossi Energy'], ['/hse', 'Health, safety & environment'], ['/sustainability', 'Sustainability'], ['/news', 'News & events'], ['/news/events', 'Industry events']],
@@ -23,7 +27,7 @@ export const escapeHtml = value => String(value).replace(/[&<>"']/g, character =
 
 const link = ([url, label]) => `<a href="${url}">${escapeHtml(label)}</a>`;
 const button = (url, label) => `<a class="button gold" href="${url}">${label} <span aria-hidden="true">↗</span></a>`;
-const officeAddress = () => `<address class="office-address">${headquarters.street}<br>${headquarters.locality}</address>`;
+const officeAddress = () => `<address class="office-address">${headquarters.streetAddress}<br>${headquarters.addressLocality}, ${headquarters.addressRegion} ${headquarters.postalCode}</address>`;
 const guide = (items, title = 'Explore related pages') => `<!-- PAGE_CONTENT --><section class="section frame route-guide"><h2>${title}</h2><div>${items.map(link).join('')}</div></section>`;
 const textSection = (blocks, className = '') => `<section class="frame section reading ${className}">${blocks.map(([title, description]) => `<div><h2>${title}</h2><p>${description}</p></div>`).join('')}</section>`;
 
@@ -158,7 +162,7 @@ export const pages = new Map([
     ['An integrated delivery approach', 'Fabrication, installation and operations teams need a shared view of scope boundaries and handover requirements. We bring those interfaces into front-end planning and keep them visible through procurement, construction and commissioning.'],
     ['How we engage', 'We work with operators, asset owners, engineering contractors and marine partners. Early discussions establish the operating environment, contractual responsibilities, acceptance criteria and procurement constraints.']
   ]) + guide([['/services', 'Explore services'], ...links.company.slice(1)]), 'jackup-offshore')],
-  ['/services', page('Engineering services', 'Explore rig fabrication, upstream operations, EPC and subsea engineering services.', capabilities + guide(links.services, 'Explore all services'), 'fabrication')],
+  ['/services', page('Oil & gas engineering services', 'Explore rig fabrication, upstream operations, EPC and subsea engineering services.', capabilities + guide(links.services, 'Explore all services'), 'fabrication')],
   ...services.map(service => [service.path, page(service.title, service.description,
     textSection(service.blocks) + guide([['/services', 'Services overview'], ...links.services.filter(([path]) => path !== service.path), ['/contact#rfq', 'Request a quote']]), service.photo)]),
   ['/projects', page('Fleet & projects', 'Browse illustrative engineering cases from deepwater drilling, fabrication and marine installation.', projectCards + guide(cases.map(([path, title]) => [path, title]), 'Engineering case studies'), 'installation-vessel')],
@@ -253,12 +257,77 @@ function renderSupportingContent(path) {
     </div></section>`;
 }
 
-export function renderPage(path, data, { origin, feed = '', inquiryAvailable = true } = {}) {
-  const title = path === '/' ? 'Rossi Energy | ' + data.title : data.title + ' | Rossi Energy';
-  const heroSize = data.photo === commonImage ? [1536, 1024]
-    : additionalPhotos.includes(data.photo) ? [1024, 768] : [764, 508];
+const photoSize = name => name === commonImage ? [1536, 1024]
+  : additionalPhotos.includes(name) ? [1024, 768] : [764, 508];
+
+const coverDescriptions = {
+  'offshore-hero': 'Illustrative offshore oil platform at twilight',
+  fabrication: 'Illustrative structural steel fabrication yard',
+  drilling: 'Illustrative offshore drilling floor',
+  marine: 'Illustrative vessel alongside offshore infrastructure',
+  engineers: 'Illustrative engineers inspecting offshore equipment',
+  'jackup-offshore': 'Illustrative offshore jack-up drilling rig',
+  'installation-vessel': 'Illustrative construction vessel and offshore platform jacket'
+};
+
+function getBreadcrumbs(path, data, service) {
+  if (path === '/') return [['/', 'Home']];
+  const parents = [['/', 'Home']];
+  if (service) parents.push(['/services', 'Services']);
+  if (path.startsWith('/news/')) parents.push(['/news', 'News & events']);
+  if (path.startsWith('/projects/')) parents.push(['/projects', 'Projects']);
+  if (path === '/hse') parents.push(['/sustainability', 'Sustainability']);
+  return [...parents, [path, data.title]];
+}
+
+function searchHead(path, title, description, { origin, data, breadcrumbs, service, article }) {
+  if (path === '/404') return '<meta name="robots" content="noindex">';
+  const canonical = origin + path;
+  const editorialImage = getPageMedia(path).photo;
+  const name = data.photo || editorialImage?.name || commonImage;
+  const [width, height] = photoSize(name);
+  const photo = {
+    url: origin + '/assets/' + name + '.jpg',
+    alt: data.photo ? coverDescriptions[name] : editorialImage?.alt || coverDescriptions[name]
+  };
+  const tags = {
+    'og:type': article ? 'article' : 'website',
+    'og:site_name': 'Rossi Energy',
+    'og:locale': 'en_US',
+    'og:url': canonical,
+    'og:title': title,
+    'og:description': description,
+    'og:image': photo.url,
+    'og:image:type': 'image/jpeg',
+    'og:image:width': width,
+    'og:image:height': height,
+    'og:image:alt': photo.alt
+  };
+  const card = {
+    'twitter:card': 'summary_large_image',
+    'twitter:title': title,
+    'twitter:description': description,
+    'twitter:image': photo.url,
+    'twitter:image:alt': photo.alt
+  };
+  const meta = (entries, attribute) => Object.entries(entries).map(([field, value]) =>
+    `<meta ${attribute}="${field}" content="${escapeHtml(value)}">`).join('\n    ');
+  const schema = buildStructuredData({ origin, path, title: data.title, description, photo, breadcrumbs, address: headquarters, service, article });
+  return `<link rel="canonical" href="${escapeHtml(canonical)}">
+    ${meta(tags, 'property')}
+    ${meta(card, 'name')}
+    <script type="application/ld+json">${JSON.stringify(schema).replace(/</g, '\\u003c')}</script>`;
+}
+
+export function renderPage(path, data, { origin = defaultSiteOrigin, feed = '', inquiryAvailable = true } = {}) {
+  const [title, description] = searchPages.get(path) || [data.title + ' | Rossi Energy', data.description];
+  const service = services.find(item => item.path === path);
+  const article = newsArticles.find(item => item.path === path);
+  const breadcrumbs = getBreadcrumbs(path, data, service);
+  const crumbLinks = breadcrumbs.slice(0, -1).map(link).join('');
+  const heroSize = photoSize(data.photo);
   const heroImage = data.photo ? `<img src="/assets/${data.photo}.jpg" alt="" width="${heroSize[0]}" height="${heroSize[1]}" fetchpriority="high">` : '';
-  const heading = path === '/' ? '' : `<section class="page-hero${data.photo ? ' page-hero-photo' : ''}">${heroImage}<div class="frame"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a>${path.startsWith('/news/') ? '<a href="/news">News &amp; events</a>' : ''}${path.startsWith('/projects/') ? '<a href="/projects">Projects</a>' : ''}<span aria-current="page">${escapeHtml(data.title)}</span></nav><h1>${escapeHtml(data.title)}</h1><p>${escapeHtml(data.description)}</p></div></section>`;
+  const heading = path === '/' ? '' : `<section class="page-hero${data.photo ? ' page-hero-photo' : ''}">${heroImage}<div class="frame"><nav class="breadcrumb" aria-label="Breadcrumb">${crumbLinks}<span aria-current="page">${escapeHtml(data.title)}</span></nav><h1>${escapeHtml(data.title)}</h1><p>${escapeHtml(data.description)}</p></div></section>`;
   const content = renderSupportingContent(path);
   const withContent = data.body.includes('<!-- PAGE_CONTENT -->')
     ? data.body.replace('<!-- PAGE_CONTENT -->', content)
@@ -268,13 +337,11 @@ export function renderPage(path, data, { origin, feed = '', inquiryAvailable = t
       ? match
       : match + '<p class="inquiry-notice" role="note">Online inquiry delivery is temporarily unavailable.</p>')
     .replace(/\bsrc="assets\//g, 'src="/assets/').replace('class="hero" id="top"', 'class="hero"');
-  const canonical = origin && path !== '/404' ? `<link rel="canonical" href="${escapeHtml(origin + path)}">` : '';
+  const seoHead = searchHead(path, title, description, { origin, data, breadcrumbs, service, article });
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="${escapeHtml(data.description)}"><meta name="theme-color" content="#0a192f"><title>${escapeHtml(title)}</title>
-    ${canonical}<meta property="og:title" content="${escapeHtml(title)}"><meta property="og:description" content="${escapeHtml(data.description)}">
-    ${origin && path !== '/404' ? `<meta property="og:url" content="${escapeHtml(origin + path)}"><meta property="og:image" content="${escapeHtml(origin + '/assets/' + (data.photo || commonImage) + '.jpg')}">` : ''}
+    <meta name="description" content="${escapeHtml(description)}"><meta name="theme-color" content="#0a192f"><title>${escapeHtml(title)}</title>
+    ${seoHead}
     <link rel="icon" href="/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><script src="/site.js" defer></script>
-    ${path === '/404' ? '<meta name="robots" content="noindex">' : ''}
     </head><body id="top">${header(path)}<main id="main">${heading}${body}</main>${footer()}${cookieNotice}</body></html>`;
 }
 

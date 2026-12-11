@@ -10,7 +10,7 @@ Open http://127.0.0.1:3000. The Node server renders the public pages, accepts RF
 
 ## Vercel
 
-Import the GitHub repository with its root directory set to `.`. The checked-in configuration builds the public CSS, images, fonts and scripts into `public/`, serves them directly, and routes pages to the Node function. Set `ROSSI_SITE_URL` to the production HTTPS origin for canonical URLs and the sitemap.
+Import the GitHub repository with its root directory set to `.`. The checked-in configuration builds the public CSS, images, fonts and scripts into `public/`, serves them directly, and routes pages to the Node function. Canonicals and the sitemap default to `https://rossienergy.vercel.app`. Set `ROSSI_SITE_URL` to the production HTTPS origin if the domain changes. Keep Vercel’s system environment variables enabled so preview pages receive `X-Robots-Tag: noindex`.
 
 On Vercel the RFQ endpoint reports that delivery is unavailable until a persistent intake service is connected. The local server continues to save RFQs to its configured private directory.
 

@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import { escapeHtml, pages, notFound, renderPage } from './pages.mjs';
 import { renderIndustryFeed } from './industry-feed.mjs';
 import { siteAssets } from './site-assets.mjs';
+import { defaultSiteOrigin } from './seo.mjs';
 
 const base = new URL('./', import.meta.url);
 const inquiryDirectory = process.env.ROSSI_INQUIRY_DIR || join(homedir(), '.rossi-energy', 'inquiries');
@@ -13,8 +14,10 @@ const files = new Map(Object.entries(siteAssets).map(([file, type]) => ['/' + fi
 const fieldLimits = { name: 120, company: 160, email: 254, type: 40, brief: 5000 };
 const inquiryTypes = new Set(['Joint venture', 'Rig chartering', 'EPC tender', 'Other commercial inquiry', 'Privacy request']);
 const maxBodySize = 72 * 1024;
-const siteOrigin = process.env.ROSSI_SITE_URL ? new URL(process.env.ROSSI_SITE_URL).origin : '';
-if (siteOrigin && !siteOrigin.startsWith('https://')) throw Error('ROSSI_SITE_URL must use HTTPS.');
+const configuredOrigin = process.env.ROSSI_SITE_URL ? new URL(process.env.ROSSI_SITE_URL).origin : '';
+if (configuredOrigin && !configuredOrigin.startsWith('https://')) throw Error('ROSSI_SITE_URL must use HTTPS.');
+const siteOrigin = configuredOrigin || defaultSiteOrigin;
+const preview = ['preview', 'development'].includes(process.env.VERCEL_ENV);
 const inquiryWindow = 10 * 60 * 1000;
 const inquiryLimits = new Map();
 const pruneLimits = setInterval(() => {
@@ -46,7 +49,7 @@ function reply(request, response, status, result) {
 }
 
 async function receiveInquiry(request, response, serverless) {
-  if (request.headers['sec-fetch-site'] === 'cross-site' || (siteOrigin && request.headers.origin && request.headers.origin !== siteOrigin)) {
+  if (request.headers['sec-fetch-site'] === 'cross-site' || (configuredOrigin && request.headers.origin && request.headers.origin !== configuredOrigin)) {
     return reply(request, response, 403, { error: 'Submit your inquiry from the Rossi Energy website.' });
   }
   if (request.headers['content-type']?.split(';')[0] !== 'application/x-www-form-urlencoded') {
@@ -121,10 +124,11 @@ export async function handleRequest(request, response, { routedPath, serverless 
       return;
     }
     if (pathname === '/robots.txt') {
-      send(response, 200, 'text/plain; charset=utf-8', 'User-agent: *\nDisallow: /api/\n' + (siteOrigin ? 'Sitemap: ' + siteOrigin + '/sitemap.xml\n' : ''));
+      const sitemapLine = preview ? '' : 'Sitemap: ' + siteOrigin + '/sitemap.xml\n';
+      send(response, 200, 'text/plain; charset=utf-8', 'User-agent: *\nDisallow: /api/\n' + sitemapLine);
       return;
     }
-    if (pathname === '/sitemap.xml' && siteOrigin) {
+    if (pathname === '/sitemap.xml') {
       const sitemap = Array.from(pages.keys(), path => '<url><loc>' + escapeHtml(siteOrigin + path) + '</loc></url>').join('');
       send(response, 200, 'application/xml; charset=utf-8', '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + sitemap + '</urlset>');
       return;
@@ -132,7 +136,9 @@ export async function handleRequest(request, response, { routedPath, serverless 
     const data = pages.get(pathname);
     const feed = pathname === '/news' && request.method === 'GET' ? await renderIndustryFeed() : '';
     const html = renderPage(data ? pathname : '/404', data || notFound, { origin: siteOrigin, feed, inquiryAvailable: !serverless });
-    send(response, data ? 200 : 404, 'text/html; charset=utf-8', request.method === 'HEAD' ? undefined : html, { 'Cache-Control': 'no-cache' });
+    const headers = { 'Cache-Control': 'no-cache' };
+    if (preview || !data) headers['X-Robots-Tag'] = 'noindex';
+    send(response, data ? 200 : 404, 'text/html; charset=utf-8', request.method === 'HEAD' ? undefined : html, headers);
   } catch (error) {
     console.error('Request failed', error.code || error.name);
     if (!response.headersSent) reply(request, response, 500, { error: 'We couldn’t submit your request. Please try again.' });
