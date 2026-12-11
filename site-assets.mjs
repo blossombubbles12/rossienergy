@@ -4,7 +4,7 @@ export const additionalPhotos = [
   'subsea-manifold', 'safety-briefing', 'offshore-transit'
 ];
 
-const photographs = ['offshore-hero', 'fabrication', 'drilling', 'marine', 'engineers', ...additionalPhotos];
+const photographs = ['offshore-hero', 'fabrication', 'drilling', 'marine', 'engineers', 'robert-rossi', ...additionalPhotos];
 
 export const siteAssets = {
   'styles.css': 'text/css; charset=utf-8',

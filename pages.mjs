@@ -6,6 +6,10 @@ import { additionalPhotos } from './site-assets.mjs';
 const home = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const sections = new Map([...home.matchAll(/<section\b[^>]*\bid="([^"]+)"[^>]*>[\s\S]*?<\/section>/g)].map(match => [match[1], match[0]]));
 const commonImage = 'offshore-hero';
+const headquarters = {
+  street: '71 Hamilton Ave',
+  locality: 'Brooklyn, NY 11231'
+};
 const links = {
   company: [['/about', 'About Rossi Energy'], ['/hse', 'Health, safety & environment'], ['/sustainability', 'Sustainability'], ['/news', 'News & events'], ['/news/events', 'Industry events']],
   services: [['/rig-construction', 'Rig construction'], ['/upstream-operations', 'Upstream operations'], ['/epc', 'EPC delivery'], ['/subsea-marine', 'Subsea & marine']],
@@ -19,6 +23,7 @@ export const escapeHtml = value => String(value).replace(/[&<>"']/g, character =
 
 const link = ([url, label]) => `<a href="${url}">${escapeHtml(label)}</a>`;
 const button = (url, label) => `<a class="button gold" href="${url}">${label} <span aria-hidden="true">↗</span></a>`;
+const officeAddress = () => `<address class="office-address">${headquarters.street}<br>${headquarters.locality}</address>`;
 const guide = (items, title = 'Explore related pages') => `<!-- PAGE_CONTENT --><section class="section frame route-guide"><h2>${title}</h2><div>${items.map(link).join('')}</div></section>`;
 const textSection = (blocks, className = '') => `<section class="frame section reading ${className}">${blocks.map(([title, description]) => `<div><h2>${title}</h2><p>${description}</p></div>`).join('')}</section>`;
 
@@ -105,9 +110,20 @@ const capabilities = sections.get('capabilities').replace(/\n      <\/div>\n    
 
 const contact = sections.get('contact')
   .replace('Let’s discuss your project.', 'Contact the commercial team.')
-  .replace('Headquarters details pending confirmation. Use the inquiry form to share your project brief.', 'Use the inquiry form for headquarters and commercial correspondence.')
+  .replace('<p>Headquarters details pending confirmation. Use the inquiry form to share your project brief.</p>', officeAddress())
   .replace('<option>Other commercial inquiry</option>', '<option>Other commercial inquiry</option><option>Privacy request</option>')
   .replace('<button class="button gold" type="submit">', '<p class="form-note">We use the details you submit to review and respond to your inquiry. See our <a href="/privacy-policy">Privacy Policy</a>.</p><button class="button gold" type="submit">');
+
+function founderProfile(compact = false) {
+  const profile = compact
+    ? `<p>Meet the founder and chief executive of Rossi Energy.</p><a class="text-link" href="/about#leadership">Read Robert’s profile <span aria-hidden="true">↗</span></a>`
+    : `<p>Robert Rossi founded Rossi Energy and serves as its Chief Executive Officer. He leads a company focused on offshore and onshore rig construction, upstream field operations, and the engineering and delivery of energy infrastructure.</p>
+       <p>Rossi Energy brings design, fabrication, installation and operations into the same project scope. Its approach gives asset owners and contractors a shared view of engineering responsibilities, safety requirements and the records needed at handover.</p>`;
+  return `<section class="founder-profile${compact ? ' founder-compact' : ''}" id="leadership" aria-labelledby="founder-name"><div class="frame founder-layout">
+    <img class="founder-photo" src="/assets/robert-rossi.jpg" alt="Corporate portrait of Robert Rossi" width="800" height="1000" loading="lazy" decoding="async">
+    <div class="founder-copy"><h2 id="founder-name">Robert Rossi</h2><p class="founder-role">Founder &amp; CEO</p>${profile}</div>
+  </div></section>`;
+}
 
 const privacy = [
   ['Who this policy covers', 'This policy describes how Rossi Energy handles information collected through this website, including the commercial inquiry form. Questions and privacy requests can be submitted through <a href="/contact#rfq">Contact us</a> by selecting Privacy request.'],
@@ -137,8 +153,8 @@ export const pages = new Map([
     [sections.get('top').replace(/href="#capabilities"/g, 'href="/services"').replace(/href="#projects"/g, 'href="/projects"'),
       sections.get('about').replace('</p>', ' <a class="text-link" href="/about">About Rossi Energy ↗</a></p>'), capabilities,
       projectCards, sections.get('hse'), `<section class="section frame"><div class="section-head"><h2>News &amp; events</h2><p>Energy sector developments, publisher briefings and live headlines in the newsroom.</p></div>${newsCards()}<p class="section-action"><a class="text-link" href="/news">Visit the newsroom ↗</a></p></section>`,
-      `<!-- PAGE_CONTENT --><section class="site-cta"><div class="frame"><h2>Discuss your next energy project.</h2>${button('/contact', 'Request a Consultation')}</div></section>`].join(''))],
-  ['/about', page('About Rossi Energy', 'Integrated engineering, fabrication and field operations for energy infrastructure.', sections.get('about') + textSection([
+      founderProfile(true), `<!-- PAGE_CONTENT --><section class="site-cta"><div class="frame"><h2>Discuss your next energy project.</h2>${button('/contact', 'Request a Consultation')}</div></section>`].join(''))],
+  ['/about', page('About Rossi Energy', 'Integrated engineering, fabrication and field operations for energy infrastructure. Meet Robert Rossi, Founder and CEO.', sections.get('about') + founderProfile() + textSection([
     ['An integrated delivery approach', 'Fabrication, installation and operations teams need a shared view of scope boundaries and handover requirements. We bring those interfaces into front-end planning and keep them visible through procurement, construction and commissioning.'],
     ['How we engage', 'We work with operators, asset owners, engineering contractors and marine partners. Early discussions establish the operating environment, contractual responsibilities, acceptance criteria and procurement constraints.']
   ]) + guide([['/services', 'Explore services'], ...links.company.slice(1)]), 'jackup-offshore')],
@@ -177,7 +193,7 @@ const cookieNotice = `<aside class="cookie-notice" aria-labelledby="cookie-title
 
 function footer() {
   return `<footer><div class="frame enterprise-footer">
-    <div class="footer-brand"><a class="brand" href="/"><img src="/logo.svg" width="252" height="49" alt="Rossi Energy — Home"></a><p>Rig construction, upstream operations and infrastructure engineering for global energy projects.</p></div>
+    <div class="footer-brand"><a class="brand" href="/"><img src="/logo.svg" width="252" height="49" alt="Rossi Energy — Home"></a><p>Rig construction, upstream operations and infrastructure engineering for global energy projects.</p>${officeAddress()}</div>
     ${[['Company', links.company], ['Services', [['/services', 'Services overview'], ...links.services]], ['Projects & inquiries', links.work], ['Site information', links.legal]].map(([title, group]) =>
       `<div><h2>${escapeHtml(title)}</h2>${group.map(link).join('')}${group === links.legal ? '<button type="button" data-cookie-settings hidden>Cookie settings</button>' : ''}</div>`).join('')}
   </div><div class="frame enterprise-compliance"><span>Management standards referenced</span><div class="standards"><span>ISO 9001</span><span>ISO 14001</span><span>ISO 45001</span></div></div>

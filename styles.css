@@ -239,12 +239,26 @@ footer { background: var(--charcoal); color: #cbd5e3; padding-top: 54px; }
 .supporting-references { display: flex; gap: 10px 24px; flex-wrap: wrap; margin-top: 26px; }
 .supporting-references a { color: #754b12; font-weight: 800; text-decoration: underline; text-underline-offset: .18em; }
 .inquiry-notice { background: #fff5df; color: #5d3e13; padding: 10px 13px; font-weight: 700; }
+.office-address { margin-top: 11px; color: var(--muted); font-style: normal; }
+.footer-brand .office-address { color: #cbd5e3; font-size: 14px; }
+.founder-profile { background: var(--navy); color: white; }
+.founder-layout { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1fr); align-items: center; gap: clamp(26px, 6vw, 100px); padding-block: clamp(35px, 6vw, 90px); }
+.founder-photo { width: 100%; max-width: 430px; height: auto; aspect-ratio: 4 / 5; object-fit: cover; background: #243650; }
+.founder-copy h2 { font-size: clamp(36px, 5vw, 72px); }
+.founder-copy p { margin-top: 15px; color: #dce5f1; font-size: clamp(16px, 1.4vw, 20px); }
+.founder-copy .founder-role { color: var(--gold); font-weight: 800; margin-top: 9px; }
+.founder-copy .text-link { display: inline-block; margin-top: 14px; color: var(--gold); }
+.founder-compact .founder-layout { grid-template-columns: minmax(120px, 220px) minmax(0, 1fr); gap: clamp(21px, 4vw, 55px); }
+.founder-compact .founder-copy h2 { font-size: clamp(30px, 4.2vw, 56px); }
 
 @media (max-width: 850px) {
   .enterprise-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-brand { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
+  .founder-layout { grid-template-columns: 1fr; }
+  .founder-layout > img { max-width: 345px; }
+  .founder-compact .founder-layout { grid-template-columns: minmax(95px, 29vw) minmax(0, 1fr); align-items: start; gap: 16px; }
   .reading { grid-template-columns: 1fr; }
   .supporting-layout, .supporting-faq, .project-gallery-grid { grid-template-columns: 1fr; }
   .cookie-notice { align-items: flex-start; flex-direction: column; inset: auto 16px 14px; gap: 11px; padding: 15px; }
