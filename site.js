@@ -1,0 +1,147 @@
+document.documentElement.classList.add('js');
+
+const menu = document.querySelector('.menu');
+const navigation = document.querySelector('#navigation');
+
+function setMenu(open) {
+  navigation.classList.toggle('open', open);
+  menu.setAttribute('aria-expanded', String(open));
+}
+
+menu.addEventListener('click', () => setMenu(menu.getAttribute('aria-expanded') === 'false'));
+navigation.addEventListener('click', event => {
+  if (event.target.closest('a')) setMenu(false);
+});
+document.addEventListener('keydown', event => {
+  if (event.key === 'Escape' && menu.getAttribute('aria-expanded') === 'true') {
+    setMenu(false);
+    menu.focus();
+  }
+});
+matchMedia('(min-width: 1221px)').addEventListener('change', () => setMenu(false));
+
+const tabList = document.querySelector('.cap-tabs');
+if (tabList) {
+const tabs = Array.from(tabList.querySelectorAll('button'));
+const panels = tabs.map(tab => document.getElementById(tab.dataset.panel));
+const serviceLinks = document.querySelectorAll('[data-service]');
+
+function selectTab(index, moveFocus = false) {
+  tabs.forEach((tab, position) => {
+    const active = position === index;
+    tab.setAttribute('aria-selected', String(active));
+    tab.tabIndex = active ? 0 : -1;
+    panels[position].hidden = !active;
+  });
+  serviceLinks.forEach(link => { link.hidden = link.dataset.service !== panels[index].id; });
+  if (moveFocus) tabs[index].focus();
+}
+
+function selectLinkedPanel() {
+  const index = panels.findIndex(panel => '#' + panel.id === location.hash);
+  if (index !== -1) selectTab(index);
+}
+
+tabList.setAttribute('role', 'tablist');
+tabs.forEach((tab, index) => {
+  tab.setAttribute('role', 'tab');
+  tab.setAttribute('aria-controls', panels[index].id);
+  panels[index].setAttribute('role', 'tabpanel');
+  panels[index].setAttribute('aria-labelledby', tab.id);
+  panels[index].tabIndex = 0;
+  tab.addEventListener('click', () => selectTab(index));
+  tab.addEventListener('keydown', event => {
+    const targets = {
+      ArrowLeft: (index + tabs.length - 1) % tabs.length,
+      ArrowRight: (index + 1) % tabs.length,
+      Home: 0,
+      End: tabs.length - 1
+    };
+    if (!Object.hasOwn(targets, event.key)) return;
+    event.preventDefault();
+    selectTab(targets[event.key], true);
+  });
+});
+selectTab(0);
+selectLinkedPanel();
+window.addEventListener('hashchange', selectLinkedPanel);
+tabList.hidden = false;
+}
+
+if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const observer = new IntersectionObserver(entries => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: 0.12 });
+  document.querySelectorAll('.section-head, .project, .hse-layout > *, .contact > *').forEach(element => {
+    if (element.getBoundingClientRect().top < innerHeight) return;
+    element.classList.add('reveal');
+    observer.observe(element);
+  });
+}
+
+const form = document.querySelector('#rfq');
+if (form) {
+const status = form.querySelector('[role="status"]');
+const submit = form.querySelector('button[type="submit"]');
+
+form.addEventListener('submit', async event => {
+  event.preventDefault();
+  submit.disabled = true;
+  status.textContent = 'Submitting your inquiry…';
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: new URLSearchParams(new FormData(form))
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      status.textContent = result.error || 'Submission failed. Please try again.';
+      return;
+    }
+    form.reset();
+    status.textContent = 'Inquiry received. Your reference is ' + result.reference + '.';
+  } catch {
+    status.textContent = 'We couldn’t submit your inquiry. Please try again.';
+  } finally {
+    submit.disabled = false;
+  }
+});
+}
+
+const notice = document.querySelector('.cookie-notice');
+if (notice) {
+  const preferenceKey = 'rossi-cookie-preferences-v1';
+  const preferenceLifetime = 180 * 24 * 60 * 60 * 1000;
+  const closeNotice = notice.querySelector('[data-cookie-close]');
+  let opener;
+
+  try {
+    const savedAt = Number(localStorage.getItem(preferenceKey));
+    notice.hidden = savedAt > 0 && Date.now() - savedAt < preferenceLifetime;
+  } catch {
+    notice.hidden = false;
+  }
+
+  closeNotice.addEventListener('click', () => {
+    try {
+      localStorage.setItem(preferenceKey, String(Date.now()));
+    } catch {
+      // The notice can still close when this browser blocks storage.
+    }
+    notice.hidden = true;
+    opener?.focus();
+  });
+  document.querySelectorAll('[data-cookie-settings]').forEach(button => {
+    button.hidden = false;
+    button.addEventListener('click', () => {
+      opener = button;
+      notice.hidden = false;
+      closeNotice.focus({ preventScroll: true });
+    });
+  });
+}
