@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs';
+import { pageContent } from './page-content.mjs';
 
 const home = readFileSync(new URL('./index.html', import.meta.url), 'utf8');
 const sections = new Map([...home.matchAll(/<section\b[^>]*\bid="([^"]+)"[^>]*>[\s\S]*?<\/section>/g)].map(match => [match[1], match[0]]));
@@ -16,7 +17,7 @@ export const escapeHtml = value => String(value).replace(/[&<>"']/g, character =
 
 const link = ([url, label]) => `<a href="${url}">${escapeHtml(label)}</a>`;
 const button = (url, label) => `<a class="button gold" href="${url}">${label} <span aria-hidden="true">↗</span></a>`;
-const guide = (items, title = 'Explore related pages') => `<section class="section frame route-guide"><h2>${title}</h2><div>${items.map(link).join('')}</div></section>`;
+const guide = (items, title = 'Explore related pages') => `<!-- PAGE_CONTENT --><section class="section frame route-guide"><h2>${title}</h2><div>${items.map(link).join('')}</div></section>`;
 const textSection = (blocks, className = '') => `<section class="frame section reading ${className}">${blocks.map(([title, description]) => `<div><h2>${title}</h2><p>${description}</p></div>`).join('')}</section>`;
 
 const services = [
@@ -134,7 +135,7 @@ export const pages = new Map([
     [sections.get('top').replace(/href="#capabilities"/g, 'href="/capabilities"').replace(/href="#projects"/g, 'href="/projects"'),
       sections.get('about').replace('</p>', ' <a class="text-link" href="/about">About Rossi Energy ↗</a></p>'), capabilities,
       projectCards, sections.get('hse'), `<section class="section frame"><div class="section-head"><h2>News &amp; events</h2><p>Energy sector developments, publisher briefings and live headlines in the newsroom.</p></div>${newsCards()}<p class="section-action"><a class="text-link" href="/news">Visit the newsroom ↗</a></p></section>`,
-      `<section class="site-cta"><div class="frame"><h2>Discuss your next energy project.</h2>${button('/contact', 'Request a Consultation')}</div></section>`].join(''))],
+      `<!-- PAGE_CONTENT --><section class="site-cta"><div class="frame"><h2>Discuss your next energy project.</h2>${button('/contact', 'Request a Consultation')}</div></section>`].join(''))],
   ['/about', page('About Rossi Energy', 'Integrated engineering, fabrication and field operations for energy infrastructure.', sections.get('about') + textSection([
     ['An integrated delivery approach', 'Fabrication, installation and operations teams need a shared view of scope boundaries and handover requirements. We bring those interfaces into front-end planning and keep them visible through procurement, construction and commissioning.'],
     ['How we engage', 'We work with operators, asset owners, engineering contractors and marine partners. Early discussions establish the operating environment, contractual responsibilities, acceptance criteria and procurement constraints.']
@@ -191,11 +192,36 @@ function header(path) {
   </div></header>`;
 }
 
-export function renderPage(path, data, { origin, feed = '' } = {}) {
+function renderSupportingContent(path) {
+  const content = pageContent.get(path);
+  if (!content) return '';
+  const topics = content.topics.map(([heading, text]) =>
+    `<div><h3>${escapeHtml(heading)}</h3><p>${escapeHtml(text)}</p></div>`).join('');
+  const questions = content.questions?.map(([question, answer]) =>
+    `<details><summary>${escapeHtml(question)}</summary><p>${escapeHtml(answer)}</p></details>`).join('');
+  const references = content.links?.map(link).join('');
+  return `<section class="supporting-content" aria-labelledby="supporting-title"><div class="frame section">
+    <div class="supporting-layout">
+      <div class="supporting-intro"><h2 id="supporting-title">${escapeHtml(content.title)}</h2><p>${escapeHtml(content.intro)}</p></div>
+      <div class="supporting-topics">${topics}</div>
+    </div>
+    ${questions ? `<div class="supporting-faq"><h3>Frequently asked questions</h3><div>${questions}</div></div>` : ''}
+    ${references ? `<div class="supporting-references">${references}</div>` : ''}
+    </div></section>`;
+}
+
+export function renderPage(path, data, { origin, feed = '', inquiryAvailable = true } = {}) {
   const title = path === '/' ? 'Rossi Energy | ' + data.title : data.title + ' | Rossi Energy';
   const heroImage = data.photo ? `<img src="/assets/${data.photo}.jpg" alt="" width="${data.photo === commonImage ? '1536' : '764'}" height="${data.photo === commonImage ? '1024' : '508'}" fetchpriority="high">` : '';
   const heading = path === '/' ? '' : `<section class="page-hero${data.photo ? ' page-hero-photo' : ''}">${heroImage}<div class="frame"><nav class="breadcrumb" aria-label="Breadcrumb"><a href="/">Home</a>${path.startsWith('/news/') ? '<a href="/news">News &amp; events</a>' : ''}${path.startsWith('/projects/') ? '<a href="/projects">Projects</a>' : ''}<span aria-current="page">${escapeHtml(data.title)}</span></nav><h1>${escapeHtml(data.title)}</h1><p>${escapeHtml(data.description)}</p></div></section>`;
-  const body = data.body.replace('<!-- INDUSTRY_FEED -->', feed)
+  const content = renderSupportingContent(path);
+  const withContent = data.body.includes('<!-- PAGE_CONTENT -->')
+    ? data.body.replace('<!-- PAGE_CONTENT -->', content)
+    : data.body + content;
+  const body = withContent.replace('<!-- INDUSTRY_FEED -->', feed)
+    .replace('<form id="rfq" action="/api/inquiries" method="post">', match => inquiryAvailable
+      ? match
+      : match + '<p class="inquiry-notice" role="note">Online inquiry delivery is temporarily unavailable.</p>')
     .replace(/\bsrc="assets\//g, 'src="/assets/').replace('class="hero" id="top"', 'class="hero"');
   const canonical = origin && path !== '/404' ? `<link rel="canonical" href="${escapeHtml(origin + path)}">` : '';
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

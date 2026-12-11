@@ -139,7 +139,7 @@ export async function handleRequest(request, response, { routedPath, serverless 
     }
     const data = pages.get(pathname);
     const feed = pathname === '/news' && request.method === 'GET' ? await renderIndustryFeed() : '';
-    const html = renderPage(data ? pathname : '/404', data || notFound, { origin: siteOrigin, feed });
+    const html = renderPage(data ? pathname : '/404', data || notFound, { origin: siteOrigin, feed, inquiryAvailable: !serverless });
     send(response, data ? 200 : 404, 'text/html; charset=utf-8', request.method === 'HEAD' ? undefined : html, { 'Cache-Control': 'no-cache' });
   } catch (error) {
     console.error('Request failed', error.code || error.name);

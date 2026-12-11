@@ -199,12 +199,32 @@ footer { background: var(--charcoal); color: #cbd5e3; padding-top: 54px; }
 .cookie-notice h2 { font-size: 21px; margin-bottom: 5px; }
 .cookie-notice p { font-size: 14px; color: #d8e1ee; }
 .cookie-notice .button { flex: 0 0 auto; min-height: 43px; }
+
+.supporting-content { background: #eaf0f5; }
+.supporting-content + .route-guide { margin-top: clamp(40px, 6vw, 85px); }
+.supporting-layout { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: clamp(26px, 6vw, 95px); }
+.supporting-intro h2 { font-size: clamp(32px, 4.1vw, 61px); margin-bottom: 18px; }
+.supporting-intro p { color: var(--muted); font-size: clamp(17px, 1.4vw, 20px); }
+.supporting-topics { display: grid; align-content: start; gap: 7px; }
+.supporting-topics > div { padding: clamp(18px, 2.8vw, 32px); background: var(--paper); }
+.supporting-topics h3 { margin-bottom: 10px; text-wrap: wrap; }
+.supporting-topics p, .supporting-faq p { color: var(--muted); max-width: 70ch; }
+.supporting-faq { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 17px clamp(26px, 6vw, 95px); margin-top: clamp(25px, 5vw, 68px); }
+.supporting-faq h3 { align-self: start; }
+.supporting-faq details { background: var(--paper); margin-bottom: 7px; }
+.supporting-faq summary { padding: 15px 19px; cursor: pointer; font-weight: 800; }
+.supporting-faq details p { padding: 0 19px 17px; }
+.supporting-references { display: flex; gap: 10px 24px; flex-wrap: wrap; margin-top: 26px; }
+.supporting-references a { color: #754b12; font-weight: 800; text-decoration: underline; text-underline-offset: .18em; }
+.inquiry-notice { background: #fff5df; color: #5d3e13; padding: 10px 13px; font-weight: 700; }
+
 @media (max-width: 850px) {
   .enterprise-footer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .footer-brand { grid-column: 1 / -1; }
 }
 @media (max-width: 600px) {
   .reading { grid-template-columns: 1fr; }
+  .supporting-layout, .supporting-faq { grid-template-columns: 1fr; }
   .cookie-notice { align-items: flex-start; flex-direction: column; inset: auto 16px 14px; gap: 11px; padding: 15px; }
   .feed-list li { grid-template-columns: 1fr; gap: 3px; }
 }
