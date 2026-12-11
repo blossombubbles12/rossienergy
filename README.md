@@ -8,7 +8,13 @@ npm start
 
 Open http://127.0.0.1:3000. The Node server renders the public pages, accepts RFQs and retrieves the EIA headlines. A static-only upload cannot run the RFQ or news feed.
 
-## Hosting
+## Vercel
+
+Import the GitHub repository with its root directory set to `.`. The checked-in configuration builds the public CSS, images, fonts and scripts into `public/`, serves them directly, and routes pages to the Node function. Set `ROSSI_SITE_URL` to the production HTTPS origin for canonical URLs and the sitemap.
+
+On Vercel the RFQ endpoint reports that delivery is unavailable until a persistent intake service is connected. The local server continues to save RFQs to its configured private directory.
+
+## Node hosting
 
 | Environment variable | Purpose |
 | --- | --- |
