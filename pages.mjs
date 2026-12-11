@@ -137,8 +137,7 @@ const managementProfiles = [
 
 const managementOverview = `<section class="management-overview" id="management" aria-labelledby="management-title"><div class="frame section" id="management-examples">
   <h2 id="management-title">Management Team</h2>
-  <div class="management-grid" aria-describedby="management-note">${managementProfiles.map(([name, role, description]) => `<article><h3>${escapeHtml(name)}</h3><p class="management-role">${escapeHtml(role)}</p><p>${escapeHtml(description)}</p></article>`).join('')}</div>
-  <p class="management-note" id="management-note">Names and profiles are fictional placeholders.</p>
+  <div class="management-grid">${managementProfiles.map(([name, role, description]) => `<article><h3>${escapeHtml(name)}</h3><p class="management-role">${escapeHtml(role)}</p><p>${escapeHtml(description)}</p></article>`).join('')}</div>
 </div></section>`;
 
 const privacy = [
