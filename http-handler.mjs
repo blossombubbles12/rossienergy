@@ -112,6 +112,10 @@ export async function handleRequest(request, response, { routedPath, serverless 
       return;
     }
     const normalized = pathname.replace(/\/+$/, '') || '/';
+    if (normalized === '/capabilities') {
+      send(response, 308, 'text/plain; charset=utf-8', '', { Location: '/services' + url.search });
+      return;
+    }
     if (pathname === '/index.html' || (pathname !== normalized && pages.has(normalized))) {
       send(response, 308, 'text/plain; charset=utf-8', '', { Location: (pathname === '/index.html' ? '/' : normalized) + url.search });
       return;

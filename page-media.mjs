@@ -44,7 +44,7 @@ const photos = {
 const editorialPhoto = {
   '/': 'processing-terminal',
   '/about': 'engineering-review',
-  '/capabilities': 'jackup-offshore',
+  '/services': 'jackup-offshore',
   '/rig-construction': 'weld-inspection',
   '/upstream-operations': 'wellhead-test',
   '/epc': 'processing-terminal',

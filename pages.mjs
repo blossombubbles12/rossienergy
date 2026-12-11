@@ -134,17 +134,17 @@ const cookies = [
 const page = (title, description, body, photo = '') => ({ title, description, body, photo });
 export const pages = new Map([
   ['/', page('Oil, Gas & Rig Engineering', 'Rig construction, upstream operations, EPC and subsea engineering for demanding energy infrastructure projects.',
-    [sections.get('top').replace(/href="#capabilities"/g, 'href="/capabilities"').replace(/href="#projects"/g, 'href="/projects"'),
+    [sections.get('top').replace(/href="#capabilities"/g, 'href="/services"').replace(/href="#projects"/g, 'href="/projects"'),
       sections.get('about').replace('</p>', ' <a class="text-link" href="/about">About Rossi Energy ↗</a></p>'), capabilities,
       projectCards, sections.get('hse'), `<section class="section frame"><div class="section-head"><h2>News &amp; events</h2><p>Energy sector developments, publisher briefings and live headlines in the newsroom.</p></div>${newsCards()}<p class="section-action"><a class="text-link" href="/news">Visit the newsroom ↗</a></p></section>`,
       `<!-- PAGE_CONTENT --><section class="site-cta"><div class="frame"><h2>Discuss your next energy project.</h2>${button('/contact', 'Request a Consultation')}</div></section>`].join(''))],
   ['/about', page('About Rossi Energy', 'Integrated engineering, fabrication and field operations for energy infrastructure.', sections.get('about') + textSection([
     ['An integrated delivery approach', 'Fabrication, installation and operations teams need a shared view of scope boundaries and handover requirements. We bring those interfaces into front-end planning and keep them visible through procurement, construction and commissioning.'],
     ['How we engage', 'We work with operators, asset owners, engineering contractors and marine partners. Early discussions establish the operating environment, contractual responsibilities, acceptance criteria and procurement constraints.']
-  ]) + guide([['/capabilities', 'Explore capabilities'], ...links.company.slice(1)]), 'jackup-offshore')],
-  ['/capabilities', page('Engineering capabilities', 'Explore rig fabrication, upstream operations, EPC and subsea engineering services.', capabilities + guide(links.services, 'Explore all services'), 'fabrication')],
+  ]) + guide([['/services', 'Explore services'], ...links.company.slice(1)]), 'jackup-offshore')],
+  ['/services', page('Engineering services', 'Explore rig fabrication, upstream operations, EPC and subsea engineering services.', capabilities + guide(links.services, 'Explore all services'), 'fabrication')],
   ...services.map(service => [service.path, page(service.title, service.description,
-    textSection(service.blocks) + guide([['/capabilities', 'Capabilities overview'], ...links.services.filter(([path]) => path !== service.path), ['/contact#rfq', 'Request a quote']]), service.photo)]),
+    textSection(service.blocks) + guide([['/services', 'Services overview'], ...links.services.filter(([path]) => path !== service.path), ['/contact#rfq', 'Request a quote']]), service.photo)]),
   ['/projects', page('Fleet & projects', 'Browse illustrative engineering cases from deepwater drilling, fabrication and marine installation.', projectCards + guide(cases.map(([path, title]) => [path, title]), 'Engineering case studies'), 'installation-vessel')],
   ...cases.map(([path, title, photo, location, spec, scope]) => [path, page(title, 'Illustrative engineering case study · ' + location,
     textSection([['Project parameters', spec], ['Engineering scope', scope], ['Qualification for a live project', 'Confirm the asset configuration, operating conditions and contractual acceptance criteria with the project team. This example illustrates a delivery scope and does not establish fleet availability.']]) + guide([['/projects', 'All projects'], ['/contact#rfq', 'Discuss a similar scope']]), photo)]),
@@ -178,18 +178,37 @@ const cookieNotice = `<aside class="cookie-notice" aria-labelledby="cookie-title
 function footer() {
   return `<footer><div class="frame enterprise-footer">
     <div class="footer-brand"><a class="brand" href="/"><img src="/logo.svg" width="252" height="49" alt="Rossi Energy — Home"></a><p>Rig construction, upstream operations and infrastructure engineering for global energy projects.</p></div>
-    ${[['Company', links.company], ['Capabilities', links.services], ['Projects & inquiries', links.work], ['Site information', links.legal]].map(([title, group]) =>
+    ${[['Company', links.company], ['Services', [['/services', 'Services overview'], ...links.services]], ['Projects & inquiries', links.work], ['Site information', links.legal]].map(([title, group]) =>
       `<div><h2>${escapeHtml(title)}</h2>${group.map(link).join('')}${group === links.legal ? '<button type="button" data-cookie-settings hidden>Cookie settings</button>' : ''}</div>`).join('')}
   </div><div class="frame enterprise-compliance"><span>Management standards referenced</span><div class="standards"><span>ISO 9001</span><span>ISO 14001</span><span>ISO 45001</span></div></div>
   <div class="frame footer-bottom"><span>© ${new Date().getUTCFullYear()} Rossi Energy</span><span>Industrial imagery and project examples are illustrative.</span><a href="#top">Back to top ↑</a></div></footer>`;
 }
 
+const mainNavigation = [
+  ['/about', 'About'],
+  ['/services', 'Services', links.services],
+  ['/sustainability', 'Sustainability', [['/hse', 'Health, safety & environment']]],
+  ['/projects', 'Projects', cases.map(([url, title]) => [url, title])],
+  ['/news', 'News', [['/news/events', 'Industry events'], ...newsArticles.map(({ path, title }) => [path, title])]],
+  ['/contact', 'Contact']
+];
+
 function header(path) {
-  const nav = [['/about', 'About'], ['/capabilities', 'Capabilities'], ['/rig-construction', 'Rig Construction'], ['/sustainability', 'Sustainability'], ['/projects', 'Projects'], ['/news', 'News'], ['/contact', 'Contact']];
+  const navLink = (url, label) => `<a href="${url}"${path === url ? ' aria-current="page"' : ''}>${escapeHtml(label)}</a>`;
+  const items = mainNavigation.map(([url, label, children]) => {
+    if (!children) return navLink(url, label);
+    const panelId = 'nav-' + url.slice(1);
+    const current = path === url || children.some(([target]) => target === path);
+    return `<div class="nav-group"${current ? ' data-current' : ''}>
+      ${navLink(url, label)}
+      <button class="nav-toggle" type="button" aria-label="${label} submenu" aria-expanded="false" aria-controls="${panelId}"><span aria-hidden="true"></span></button>
+      <ul class="nav-panel" id="${panelId}">${children.map(([childUrl, title]) => `<li>${navLink(childUrl, title)}</li>`).join('')}</ul>
+    </div>`;
+  }).join('');
   return `<a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="frame header-inner">
     <a class="brand" href="/"><img src="/logo.svg" width="252" height="49" alt="Rossi Energy — Oil, Gas &amp; Rig Engineering"></a>
     <button class="menu" type="button" aria-controls="navigation" aria-expanded="false">Menu <span class="menu-icon" aria-hidden="true"></span></button>
-    <nav id="navigation" aria-label="Main navigation">${nav.map(([url, label]) => `<a href="${url}"${path === url ? ' aria-current="page"' : ''}>${label}</a>`).join('')}
+    <nav id="navigation" aria-label="Main navigation">${items}
     <a class="button gold nav-cta" href="/contact#rfq">Request a Consultation <span aria-hidden="true">↗</span></a></nav>
   </div></header>`;
 }

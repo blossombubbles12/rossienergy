@@ -7,7 +7,7 @@ export const pageContent = new Map([
       ['Manage the interfaces', 'Carry equipment envelopes, utility loads, inspection requirements and transport limits into vendor and fabrication packages. Assign responsibility for each connection point so changes can be assessed across disciplines.'],
       ['Prepare for acceptance', 'Plan handover by system. Drawings, inspection records, test evidence and outstanding work should be traceable to the equipment or work package they cover. This gives operations a basis for deciding what is ready for its next stage.']
     ],
-    links: [['/capabilities', 'Compare engineering services'], ['/contact', 'Prepare a project inquiry']]
+    links: [['/services', 'Compare engineering services'], ['/contact', 'Prepare a project inquiry']]
   }],
   ['/about', {
     title: 'How we work with project teams',
@@ -22,9 +22,9 @@ export const pageContent = new Map([
       ['Can the work be scoped as a single package?', 'Yes. A request can focus on one deliverable or stage, such as fabrication support, a procurement package, or installation readiness. Identify client-provided data and decisions needed from other parties so the package can be priced and scheduled.']
     ]
   }],
-  ['/capabilities', {
+  ['/services', {
     title: 'Select the scope by project need',
-    intro: 'The right starting point depends on the decision your team needs to make, the maturity of the design and the interfaces still open. Use the capabilities above to identify a lead discipline and the adjacent teams it needs to work with.',
+    intro: 'The right starting point depends on the decision your team needs to make, the maturity of the design and the interfaces still open. Use the services above to identify a lead discipline and the adjacent teams it needs to work with.',
     topics: [
       ['Newbuild or modernization', 'Begin with rig construction when the priority is structural fabrication, deck modification or installation of a modular drilling package. For a retrofit, share existing drawings, operating restrictions and the condition of the structure where new loads or connections are planned.'],
       ['Drilling or production campaign', 'Begin with upstream operations when the project depends on equipment readiness, wellhead compatibility, contractor sequencing or production surveillance. The work may require fabrication support for deck arrangements and marine support for mobilization.'],
