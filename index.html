@@ -24,12 +24,21 @@
   </header>
   <main id="main">
     <section class="hero" id="top" aria-labelledby="hero-title">
-      <img class="hero-image" src="assets/offshore-hero.jpg" alt="" fetchpriority="high" width="1536" height="1024">
+      <img class="hero-image is-active" src="assets/offshore-hero.jpg" alt="" data-hero-slide="Offshore platform" fetchpriority="high" width="1536" height="1024">
+      <img class="hero-image hero-image--rig" src="assets/jackup-offshore.jpg" alt="" data-hero-slide="Jack-up rig" fetchpriority="low" width="1024" height="768">
+      <img class="hero-image hero-image--terminal" src="assets/processing-terminal.jpg" alt="" data-hero-slide="Processing terminal" fetchpriority="low" width="1024" height="768">
       <div class="frame hero-content">
         <div class="kicker">Oil, gas &amp; rig engineering</div>
         <h1 id="hero-title">Engineering the Future of Global Energy Infrastructure.</h1>
         <p>From deepwater rig fabrication to turnkey upstream oil and gas operations, Rossi Energy delivers unmatched structural integrity, safety, and operational excellence.</p>
         <div class="actions"><a class="button gold" href="#capabilities">Explore Our Services <span aria-hidden="true">↗</span></a><a class="button outline" href="#projects">View Fleet &amp; Projects <span aria-hidden="true">→</span></a></div>
+        <div class="hero-controls" role="group" aria-label="Hero slideshow" hidden>
+          <button type="button" data-hero-play aria-label="Pause slideshow"><span aria-hidden="true">Ⅱ</span></button>
+          <button type="button" data-hero-step="-1" aria-label="Previous image">‹</button>
+          <span class="hero-slide-label" aria-hidden="true">Offshore platform</span>
+          <button type="button" data-hero-step="1" aria-label="Next image">›</button>
+          <span class="hero-slide-status" role="status"></span>
+        </div>
       </div>
       <div class="metric-band">
         <div class="frame metrics" aria-label="Illustrative company metrics">

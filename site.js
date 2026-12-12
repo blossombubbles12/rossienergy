@@ -1,5 +1,72 @@
 document.documentElement.classList.add('js');
 
+const slideshow = document.querySelector('.hero-controls');
+if (slideshow) {
+  const hero = slideshow.closest('.hero');
+  const slides = [...hero.querySelectorAll('[data-hero-slide]')];
+  const playButton = slideshow.querySelector('[data-hero-play]');
+  const label = slideshow.querySelector('.hero-slide-label');
+  const status = slideshow.querySelector('.hero-slide-status');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  let current = 0;
+  let playing = !motion.matches;
+  let hovering = false;
+  let timer;
+
+  function showSlide(step, announced = false) {
+    slides[current].classList.remove('is-active');
+    current = (current + step + slides.length) % slides.length;
+    const slide = slides[current];
+    slide.classList.add('is-active');
+    label.textContent = slide.dataset.heroSlide;
+    if (announced) status.textContent = `${current + 1} of ${slides.length}: ${slide.dataset.heroSlide}`;
+  }
+
+  function scheduleSlide() {
+    clearTimeout(timer);
+    if (playing && !hovering && !document.hidden) {
+      timer = setTimeout(() => {
+        showSlide(1);
+        scheduleSlide();
+      }, 6500);
+    }
+  }
+
+  function setPlaying(next) {
+    playing = next;
+    playButton.setAttribute('aria-label', playing ? 'Pause slideshow' : 'Play slideshow');
+    playButton.firstElementChild.textContent = playing ? 'Ⅱ' : '▷';
+    scheduleSlide();
+  }
+
+  slideshow.querySelectorAll('[data-hero-step]').forEach(button => {
+    button.addEventListener('click', () => {
+      setPlaying(false);
+      showSlide(Number(button.dataset.heroStep), true);
+    });
+  });
+  playButton.addEventListener('click', () => setPlaying(!playing));
+  hero.addEventListener('focusin', event => {
+    if (event.target !== playButton) setPlaying(false);
+  });
+  hero.addEventListener('pointerenter', event => {
+    if (event.pointerType === 'mouse') {
+      hovering = true;
+      scheduleSlide();
+    }
+  });
+  hero.addEventListener('pointerleave', () => {
+    hovering = false;
+    scheduleSlide();
+  });
+  motion.addEventListener('change', event => {
+    if (event.matches) setPlaying(false);
+  });
+  document.addEventListener('visibilitychange', scheduleSlide);
+  slideshow.hidden = false;
+  setPlaying(playing);
+}
+
 const menu = document.querySelector('.menu');
 const navigation = document.querySelector('#navigation');
 const desktopNavigation = matchMedia('(min-width: 1221px)');
