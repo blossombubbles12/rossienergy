@@ -4,6 +4,7 @@ const slideshow = document.querySelector('.hero-controls');
 if (slideshow) {
   const hero = slideshow.closest('.hero');
   const slides = [...hero.querySelectorAll('[data-hero-slide]')];
+  const captions = [...hero.querySelectorAll('.hero-slide-copy')];
   const playButton = slideshow.querySelector('[data-hero-play]');
   const label = slideshow.querySelector('.hero-slide-label');
   const status = slideshow.querySelector('.hero-slide-status');
@@ -15,11 +16,16 @@ if (slideshow) {
 
   function showSlide(step, announced = false) {
     slides[current].classList.remove('is-active');
+    captions[current].classList.remove('is-active');
+    captions[current].setAttribute('aria-hidden', 'true');
     current = (current + step + slides.length) % slides.length;
     const slide = slides[current];
+    const caption = captions[current];
     slide.classList.add('is-active');
+    caption.classList.add('is-active');
+    caption.removeAttribute('aria-hidden');
     label.textContent = slide.dataset.heroSlide;
-    if (announced) status.textContent = `${current + 1} of ${slides.length}: ${slide.dataset.heroSlide}`;
+    if (announced) status.textContent = `${current + 1} of ${slides.length}: ${caption.querySelector('.hero-headline').textContent}`;
   }
 
   function scheduleSlide() {
