@@ -87,13 +87,16 @@ footer a:hover { color: var(--gold); }
 .hero-copy { display: grid; width: 100%; }
 .hero-slide-copy { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .24s ease, transform .24s ease, visibility 0s .24s; }
 .hero-slide-copy.is-active { visibility: visible; opacity: 1; transform: none; transition: opacity .36s ease .18s, transform .36s ease .18s; }
-.hero [data-hero-cta] { width: min(216px, 100%); }
+.hero .actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: min(448px, 100%); }
 .hero [data-hero-cta-text] { font-size: inherit; }
 .hero-controls { position: absolute; inset: auto 0 24px auto; display: flex; align-items: center; color: white; background: #0a192fe8; }
 .hero-controls button { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: white; font-size: 24px; line-height: 1; }
 .hero-controls button:hover { background: #29415d; color: var(--gold); }
 .hero-controls button[data-hero-play] { font-size: 16px; }
-.hero-slide-label { width: 132px; text-align: center; font-size: 13px; font-weight: 700; }
+.hero-dots { display: flex; }
+.hero-controls .hero-dot { min-width: 35px; }
+.hero-dot::before { content: ''; width: 8px; height: 8px; border: 1px solid #fff; border-radius: 50%; }
+.hero-dot[aria-current="true"]::before { border-color: var(--gold); background: var(--gold); }
 .hero-slide-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 900px) {
   .hero-controls { position: static; margin-top: 20px; }
@@ -304,6 +307,8 @@ footer { background: var(--charcoal); color: #cbd5e3; padding-top: 54px; }
 }
 @media (max-width: 500px) {
   .header-inner { min-height: 66px; }
+  .hero .actions { gap: 8px; }
+  .hero .actions .button { width: 100%; padding-inline: 8px; gap: 6px; font-size: 12px; text-align: center; }
   .site-header .brand { width: clamp(148px, 47vw, 187px); }
   .hero-content { min-height: 525px; }
   h1, .hero-headline { font-size: clamp(37px, 9.7vw, 49px); }

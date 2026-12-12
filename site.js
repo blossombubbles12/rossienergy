@@ -8,7 +8,7 @@ if (slideshow) {
   const primaryLink = hero.querySelector('[data-hero-cta]');
   const primaryLabel = primaryLink.querySelector('[data-hero-cta-text]');
   const playButton = slideshow.querySelector('[data-hero-play]');
-  const label = slideshow.querySelector('.hero-slide-label');
+  const dots = [...slideshow.querySelectorAll('[data-hero-jump]')];
   const status = slideshow.querySelector('.hero-slide-status');
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
   let current = 0;
@@ -26,7 +26,10 @@ if (slideshow) {
     slide.classList.add('is-active');
     caption.classList.add('is-active');
     caption.removeAttribute('aria-hidden');
-    label.textContent = slide.dataset.heroSlide;
+    dots.forEach((dot, index) => {
+      if (index === current) dot.setAttribute('aria-current', 'true');
+      else dot.removeAttribute('aria-current');
+    });
     primaryLink.href = caption.dataset.heroCtaHref;
     primaryLabel.textContent = caption.dataset.heroCtaLabel;
     if (announced) status.textContent = `${current + 1} of ${slides.length}: ${caption.querySelector('.hero-headline').textContent}`;
@@ -38,7 +41,7 @@ if (slideshow) {
       timer = setTimeout(() => {
         showSlide(1);
         scheduleSlide();
-      }, 3000);
+      }, 4000);
     }
   }
 
@@ -53,6 +56,12 @@ if (slideshow) {
     button.addEventListener('click', () => {
       setPlaying(false);
       showSlide(Number(button.dataset.heroStep), true);
+    });
+  });
+  dots.forEach((dot, index) => {
+    dot.addEventListener('click', () => {
+      setPlaying(false);
+      if (index !== current) showSlide(index - current, true);
     });
   });
   playButton.addEventListener('click', () => setPlaying(!playing));

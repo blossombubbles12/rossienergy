@@ -47,7 +47,11 @@
         <div class="hero-controls" role="group" aria-label="Hero slideshow" hidden>
           <button type="button" data-hero-play aria-label="Pause slideshow"><span aria-hidden="true">Ⅱ</span></button>
           <button type="button" data-hero-step="-1" aria-label="Previous image">‹</button>
-          <span class="hero-slide-label" aria-hidden="true">Offshore platform</span>
+          <div class="hero-dots" role="group" aria-label="Select a slide">
+            <button type="button" class="hero-dot" data-hero-jump="0" aria-label="Slide 1: Offshore platform" aria-current="true"></button>
+            <button type="button" class="hero-dot" data-hero-jump="1" aria-label="Slide 2: Jack-up rig"></button>
+            <button type="button" class="hero-dot" data-hero-jump="2" aria-label="Slide 3: Processing terminal"></button>
+          </div>
           <button type="button" data-hero-step="1" aria-label="Next image">›</button>
           <span class="hero-slide-status" role="status"></span>
         </div>
