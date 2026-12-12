@@ -87,6 +87,8 @@ footer a:hover { color: var(--gold); }
 .hero-copy { display: grid; width: 100%; }
 .hero-slide-copy { grid-area: 1 / 1; visibility: hidden; opacity: 0; transform: translateY(8px); transition: opacity .24s ease, transform .24s ease, visibility 0s .24s; }
 .hero-slide-copy.is-active { visibility: visible; opacity: 1; transform: none; transition: opacity .36s ease .18s, transform .36s ease .18s; }
+.hero [data-hero-cta] { width: min(216px, 100%); }
+.hero [data-hero-cta-text] { font-size: inherit; }
 .hero-controls { position: absolute; inset: auto 0 24px auto; display: flex; align-items: center; color: white; background: #0a192fe8; }
 .hero-controls button { display: grid; place-items: center; min-width: 44px; min-height: 44px; padding: 0; border: 0; background: transparent; color: white; font-size: 24px; line-height: 1; }
 .hero-controls button:hover { background: #29415d; color: var(--gold); }

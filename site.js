@@ -5,6 +5,8 @@ if (slideshow) {
   const hero = slideshow.closest('.hero');
   const slides = [...hero.querySelectorAll('[data-hero-slide]')];
   const captions = [...hero.querySelectorAll('.hero-slide-copy')];
+  const primaryLink = hero.querySelector('[data-hero-cta]');
+  const primaryLabel = primaryLink.querySelector('[data-hero-cta-text]');
   const playButton = slideshow.querySelector('[data-hero-play]');
   const label = slideshow.querySelector('.hero-slide-label');
   const status = slideshow.querySelector('.hero-slide-status');
@@ -25,6 +27,8 @@ if (slideshow) {
     caption.classList.add('is-active');
     caption.removeAttribute('aria-hidden');
     label.textContent = slide.dataset.heroSlide;
+    primaryLink.href = caption.dataset.heroCtaHref;
+    primaryLabel.textContent = caption.dataset.heroCtaLabel;
     if (announced) status.textContent = `${current + 1} of ${slides.length}: ${caption.querySelector('.hero-headline').textContent}`;
   }
 
@@ -34,7 +38,7 @@ if (slideshow) {
       timer = setTimeout(() => {
         showSlide(1);
         scheduleSlide();
-      }, 6500);
+      }, 3000);
     }
   }
 
