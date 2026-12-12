@@ -208,7 +208,7 @@ const cookieNotice = `<aside class="cookie-notice" aria-labelledby="cookie-title
 
 function footer() {
   return `<footer><div class="frame enterprise-footer">
-    <div class="footer-brand"><a class="brand" href="/"><img src="/logo.svg" width="252" height="49" alt="Rossi Energy — Home"></a><p>Rig construction, upstream operations and infrastructure engineering for global energy projects.</p>${officeAddress()}</div>
+    <div class="footer-brand"><a class="brand" href="/"><img src="/logo-inverse.svg" width="252" height="54" alt="Rossi Energy — Home"></a><p>Rig construction, upstream operations and infrastructure engineering for global energy projects.</p>${officeAddress()}</div>
     ${[['Company', links.company], ['Services', [['/services', 'Services overview'], ...links.services]], ['Projects & inquiries', links.work], ['Site information', links.legal]].map(([title, group]) =>
       `<div><h2>${escapeHtml(title)}</h2>${group.map(link).join('')}${group === links.legal ? '<button type="button" data-cookie-settings hidden>Cookie settings</button>' : ''}</div>`).join('')}
   </div><div class="frame enterprise-compliance"><span>Management standards referenced</span><div class="standards"><span>ISO 9001</span><span>ISO 14001</span><span>ISO 45001</span></div></div>
@@ -237,7 +237,7 @@ function header(path) {
     </div>`;
   }).join('');
   return `<a class="skip" href="#main">Skip to content</a><header class="site-header"><div class="frame header-inner">
-    <a class="brand" href="/"><img src="/logo.svg" width="252" height="49" alt="Rossi Energy — Oil, Gas &amp; Rig Engineering"></a>
+    <a class="brand" href="/"><img src="/logo.svg" width="252" height="54" alt="Rossi Energy — Oil, Gas &amp; Rig Engineering"></a>
     <button class="menu" type="button" aria-controls="navigation" aria-expanded="false">Menu <span class="menu-icon" aria-hidden="true"></span></button>
     <nav id="navigation" aria-label="Main navigation">${items}
     <a class="button gold nav-cta" href="/contact#rfq">Request a Consultation <span aria-hidden="true">↗</span></a></nav>
@@ -350,7 +350,7 @@ export function renderPage(path, data, { origin = defaultSiteOrigin, feed = '', 
     .replace(/\bsrc="assets\//g, 'src="/assets/').replace('class="hero" id="top"', 'class="hero"');
   const seoHead = searchHead(path, title, description, { origin, data, breadcrumbs, service, article });
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="${escapeHtml(description)}"><meta name="theme-color" content="#0a192f"><title>${escapeHtml(title)}</title>
+    <meta name="description" content="${escapeHtml(description)}"><meta name="theme-color" content="#ffffff"><title>${escapeHtml(title)}</title>
     ${seoHead}
     <link rel="icon" href="/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/styles.css"><script src="/site.js" defer></script>
     </head><body id="top">${header(path)}<main id="main">${heading}${body}</main>${footer()}${cookieNotice}</body></html>`;
